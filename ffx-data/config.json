@@ -6,7 +6,20 @@
     "banner-1793889188522-7559.jpg",
     "banner-1793889849305-2462.jpg"
   ],
-  "quick": null,
+  "quick": [
+    {
+      "label": "Telegram",
+      "url": ""
+    },
+    {
+      "label": "WhatsApp",
+      "url": "https://wa.me/8801861649103"
+    },
+    {
+      "label": "YouTube",
+      "url": ""
+    }
+  ],
   "images": null,
   "prod": {
     "uid": {
