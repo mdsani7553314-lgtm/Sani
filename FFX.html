@@ -3278,7 +3278,7 @@ setInterval(fetchFreshAccountConfig, 15000);
 // ==========================================
 (function(){
   // Google লগইন সিস্টেম যুক্ত করলে এখানে আপনার লিংক বসান (যেমন: '/auth/google')
-  var GOOGLE_LOGIN_URL = '/api/auth/google'; fetch('/api/auth/me').then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.user&&typeof window.setProfile==='function')window.setProfile({loggedIn:true,name:j.user.name||'User',username:j.user.email||'',email:j.user.email||'',avatar:j.user.avatar||'',balance:Number(j.user.balance||0),verified:true});}).catch(function(){});
+  var GOOGLE_LOGIN_URL = '/api/auth/google'; fetch('/api/auth/me').then(function(r){return r.ok?r.json():null;}).then(function(j){if(j&&j.user&&typeof window.setProfile==='function')localStorage.setItem('ffx_profile_v1',JSON.stringify({loggedIn:true,name:j.user.name||'User',username:j.user.email||'',email:j.user.email||'',avatar:j.user.avatar||'',balance:Number(j.user.balance||0),verified:true}));setTimeout(function(){window.setProfile({loggedIn:true,name:j.user.name||'User',username:j.user.email||'',email:j.user.email||'',avatar:j.user.avatar||'',balance:Number(j.user.balance||0),verified:true});}).catch(function(){});
   var panel=document.getElementById('accPanel');
   function sync(){
     if(location.hash==='#login'){
