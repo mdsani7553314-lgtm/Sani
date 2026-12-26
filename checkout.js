@@ -60,3 +60,9 @@ if(!btns.length&&!pg.dataset.tcHead){pg.dataset.tcHead='1';pg.querySelectorAll('
 }
 setInterval(patch,350);patch();
 })();
+
+(function(){var s=document.createElement('style');s.textContent='.po.on::after{transform:none!important;left:auto!important;right:0!important;top:0!important}';document.head.appendChild(s);
+function bk(){return '<span style="display:inline-flex;align-items:center;gap:7px;font-weight:900;font-style:italic;color:#e2136e;font-size:34px;letter-spacing:-1.5px;line-height:1"><svg width="44" height="44" viewBox="0 0 48 48"><path d="M8 40 L20 8 L27 22 L40 12 L31 30 L42 34 L24 42 Z" fill="#e2136e"/><path d="M20 8 L24 42 L31 30 L27 22 Z" fill="#f06292"/></svg>bKash</span>'}
+function ng(){return '<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1"><svg width="50" height="42" viewBox="0 0 48 40"><path d="M24 2 C30 12 40 16 40 26 A16 13 0 1 1 8 26 C8 16 18 12 24 2Z" fill="#f6921e"/><path d="M24 14 C27 19 32 21 32 27 A8 7 0 1 1 16 27 C16 21 21 19 24 14Z" fill="#ee4023"/></svg><span style="font-weight:900;color:#ee4023;font-size:36px;line-height:1.05">নগদ</span><span style="font-weight:800;color:#f6921e;font-size:12px;letter-spacing:3px">NAGAD</span></span>'}
+function p(){var pg=document.getElementById('trustCheckoutPage');if(!pg)return;var btns=pg.querySelectorAll('button[data-method]');if(!btns.length)return;var g=btns[0].parentElement;g.style.display='grid';g.style.gridTemplateColumns='1fr 1fr';g.style.gap='14px';btns.forEach(function(b){if(b.dataset.tc2)return;b.dataset.tc2='1';var m=b.getAttribute('data-method');b.style.cssText+=';display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px;padding:20px 6px;text-align:center;width:100%;box-sizing:border-box';b.innerHTML=(m==='Nagad'?ng():bk())+'<div style="margin-top:14px;font-weight:800;color:#334155;font-size:16px">'+m+'</div>'})}
+setInterval(p,300);p();})();
