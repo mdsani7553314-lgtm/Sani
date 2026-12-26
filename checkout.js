@@ -68,3 +68,5 @@ function p(){var pg=document.getElementById('trustCheckoutPage');if(!pg)return;v
 setInterval(p,300);p();})();
 
 (function(){var s=document.createElement('style');s.textContent='#trustCheckoutPage img{width:150px!important;height:112px!important;object-fit:contain!important}';document.head.appendChild(s);function p(){var pg=document.getElementById('trustCheckoutPage');if(!pg)return;var ns=[].slice.call(pg.querySelectorAll('span')).filter(function(x){return x.children.length===0&&x.textContent.trim()==='NAGAD'});if(ns.length>1)ns[ns.length-1].style.display='none'}setInterval(p,300);p();})();
+
+(function(){var s=document.createElement('style');s.textContent='.po.on::before{display:none!important;content:none!important}';document.head.appendChild(s);function p(){document.querySelectorAll('.po').forEach(function(el){if((el.innerText||'').indexOf('Auto Payment')>-1&&el.firstElementChild&&el.firstElementChild.firstElementChild){el.firstElementChild.firstElementChild.style.transform='scale(.86)'}})}setInterval(p,400);p();})();
