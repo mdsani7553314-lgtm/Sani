@@ -10,7 +10,7 @@
   var payType = 'instant';
   var invoice = '';
   var pack = null;
-  var uid = '';
+  var uid = '';   function syncUser(u) { user = u || null; if (!u) return null; try { localStorage.setItem('trust_user', JSON.stringify(u)); } catch (e) {} var n = document.querySelectorAll('.acc-name'), i; for (i = 0; i < n.length; i++) n[i].textContent = u.name || 'User'; var em = document.querySelectorAll('.acc-email'); for (i = 0; i < em.length; i++) em[i].textContent = u.email || ''; var b = document.querySelectorAll('.acc-balance'); for (i = 0; i < b.length; i++) b[i].textContent = '৳ ' + (u.balance != null ? u.balance : 0); if (u.avatar) { var a = document.querySelectorAll('.acc-avatar'); for (i = 0; i < a.length; i++) a[i].src = u.avatar; } var v = document.querySelectorAll('.acc-verified'); for (i = 0; i < v.length; i++) v[i].style.display = ''; return u; }   function fetchMe() { return fetch('/api/auth/me', { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { var u = j && (j.user || j.data || ((j.email || j.sub || j.id) ? j : null)); return syncUser(u); }).catch(function () { return null; }); }
   function esc(s) { return String(s == null ? '' : s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;'); }
   function img(src, alt, style) { return '<img src="' + src + '" alt="' + alt + '" style="display:block;margin:0 auto;max-width:100%;object-fit:contain;background:#fff;' + style + '">'; }
   function logo() { return '<div style="text-align:center"><img src="/Main%20logo.jpg" alt="TRUST FFX" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:4px solid #fff"><div style="font-weight:900;color:' + NAVY + ';font-size:24px;margin-top:6px">TRUST FFX</div></div>'; }
@@ -30,7 +30,7 @@
     for (i = 0; i < ins.length; i++) { v = (ins[i].value || '').trim(); if (/^[0-9]{5,}$/.test(v)) { uid = v; return v; } }
     return uid;
   }
-  function loginPrompt() {
+  function (location.hash = '#login') {
     var d = page(head('Back') + logo() + '<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center"><h2 style="color:' + NAVY + '">Login Required</h2><p style="color:#475569">Please login first to continue your purchase.</p><button id="tcLogin" style="background:' + BLUE + ';color:#fff;border:0;border-radius:12px;padding:14px;width:100%;font-weight:800">Login / Register</button></div>');
     d.querySelector('#tcBack').onclick = closePage;
     d.querySelector('#tcLogin').onclick = function () { closePage(); location.hash = '#login'; };
@@ -67,7 +67,7 @@
     var err = d.querySelector('#tcErr');
     if (!forced && !/^[A-Z0-9]{6,20}$/.test(trx)) { err.textContent = 'Please enter a valid Transaction ID.'; return; }
     var btn = d.querySelector('#tcVerify'); btn.disabled = true; btn.textContent = 'Verifying...';
-    fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: p.name, price: p.price, uid: u, method: payType === 'wallet' ? 'Wallet' : method, trxid: trx, invoice: invoice }) })
+    fetch('/api/orders', { credentials: 'include', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: p.name, price: p.price, uid: u, method: payType === 'wallet' ? 'Wallet' : method, trxid: trx, invoice: invoice }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) { if (!x.ok || x.j.error) throw new Error(x.j.error || 'Order failed'); success(trx); })
       .catch(function (e) { btn.disabled = false; btn.textContent = 'Verify Payment'; err.textContent = e.message || 'Something went wrong.'; });
@@ -95,7 +95,7 @@
     var sel = document.querySelector('.po.on');
     if (sel) payType = (sel.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant';
     if (!user) {
-      fetch('/api/auth/me').then(function (r) { return r.json(); }).then(function (j) { user = j.user || null; if (user) openPayment(); else loginPrompt(); }).catch(loginPrompt);
+      fetch('/api/auth/me', { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { syncUser(j && (j.user || j.data || null)); if (user) openPayment(); else (location.hash = '#login'); }).catch(function () { location.hash = '#login'; });
       return;
     }
     if (!p || !p.price) { alert('Please select a diamond pack first.'); return; }
@@ -105,7 +105,7 @@
   }
   function fix() {
     try {
-      if (user) {
+      if (location.hash !== '#login') { /* Always show Buy Now; openPayment() re-checks /api/auth/me with credentials and sends logged-out users to #login */
         var ids = ['uidBuy', 'luBuy', 'evoBuy', 'memBuy', 'bBuy'], i, b;
         for (i = 0; i < ids.length; i++) { b = document.getElementById(ids[i]); if (b && /login/i.test(b.textContent)) b.textContent = 'Buy Now'; }
         var links = document.querySelectorAll('a'); for (i = 0; i < links.length; i++) { if (/^login$/i.test(links[i].textContent.trim()) && links[i].closest('main,section,div')) { links[i].textContent = 'Buy Now'; links[i].removeAttribute('href'); links[i].style.cursor = 'pointer'; } } var els = document.querySelectorAll('div,p,span');
@@ -131,8 +131,8 @@
   var st = document.createElement('style');
   st.textContent = '#uidBuy,#luBuy,#evoBuy,#memBuy,#bBuy{display:block;margin-left:auto;margin-right:auto;text-align:center}';
   document.head.appendChild(st);
-  fetch('/api/auth/me').then(function (r) { return r.json(); }).then(function (j) { user = j.user || null; fix(); }).catch(function () { fix(); });
-  setInterval(fix, 500);
+  fetch('/api/auth/me', { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { syncUser(j && (j.user || j.data || null)); fix(); }).catch(function () { fix(); });
+  setInterval(fix, 500); window.addEventListener('hashchange', function () { fetchMe().then(fix); }); window.addEventListener('focus', function () { fetchMe().then(fix); });
   document.addEventListener('DOMContentLoaded', fix);
   window.addEventListener('load', fix);
 })();
