@@ -92,7 +92,7 @@
   }
   function openPayment() {
     var p = findPack(), u = findUid();
-    var sel = document.querySelector('.po.on');
+    var sel = document.querySelector('.po.on[data-pay]');
     if (sel) payType = (sel.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant';
     if (!user) {
       fetch('/api/auth/me', { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { syncUser(j && (j.user || j.data || null)); if (user) openPayment(); else (location.hash = '#login'); }).catch(function () { location.hash = '#login'; });
@@ -124,7 +124,7 @@
     var el = e.target.closest ? e.target.closest('button,a') : null;
     if (!el || el.closest('#trustCheckoutPage')) return;
     if (el.classList && el.classList.contains('pk')) { pack = { name: el.getAttribute('data-name') || el.innerText, price: parseFloat(el.getAttribute('data-price')) || 0 }; return; }
-    if (el.classList && el.classList.contains('po')) { payType = (el.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant'; return; }
+    if (el.classList && el.classList.contains('po') && el.getAttribute('data-pay')) { payType = (el.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant'; return; }
     var buyIds = ['uidBuy', 'luBuy', 'evoBuy', 'memBuy', 'bBuy', 'buyBtn'];
     if (buyIds.indexOf(el.id) > -1 || /buy now/i.test(el.innerText.trim())) { e.preventDefault(); e.stopPropagation(); openPayment(); }
   }, true);
