@@ -121,7 +121,7 @@
     } catch (e) {}
   }
   window.__trustCheckout = { openPayment: openPayment, fetchMe: fetchMe }; document.addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('button,a') : null;
+    var el = e.target.closest ? e.target.closest('button,a,.po,.pk,[data-pay],[data-price]') : null;
     if (!el || el.closest('#trustCheckoutPage')) return; var t = (el.innerText || '').toLowerCase(); if (t.indexOf('bkash') > -1 || t.indexOf('nagad') > -1 || t.indexOf('instant') > -1) window.__trustPayType = 'instant'; else if (t.indexOf('wallet') > -1) window.__trustPayType = 'wallet';
     if (el.classList && el.classList.contains('pk')) { pack = { name: el.getAttribute('data-name') || el.innerText, price: parseFloat(el.getAttribute('data-price')) || 0 }; return; }
     if (el.classList && el.classList.contains('po') && el.getAttribute('data-pay')) { payType = (el.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant'; return; }
