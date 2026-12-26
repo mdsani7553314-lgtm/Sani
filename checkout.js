@@ -33,3 +33,4 @@ function fixBar(){removeRocket();captureName();injectCss();enhanceStep3();docume
 fetch('/api/auth/me').then(function(r){return r.json()}).then(function(j){user=j.user||null;fixBar()}).catch(function(){fixBar()});
 setInterval(fixBar,700);fixBar();
 })();
+setInterval(function(){var ins=document.querySelector('#payInstant');if(ins){var imgs=ins.querySelectorAll('img');for(var i=2;i<imgs.length;i++)imgs[i].remove();var dup=ins.querySelector('.tc-logos');if(dup)dup.remove()}},400);
