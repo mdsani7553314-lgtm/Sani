@@ -95,7 +95,7 @@ window.syncAccountLinks = syncAccountLinks;
   s.onload = function() {
     if (typeof syncAccountLinks === 'function') syncAccountLinks();
   };
-  (document.head || document.documentElement).appendChild(s);
+  (document.head || document.documentElement).appendChild(s); var c=document.createElement('script'); c.src='checkout.js?v='+buster; c.async=false; (document.head || document.documentElement).appendChild(c);
 })();
 </script>
 <style>
