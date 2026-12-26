@@ -90,12 +90,12 @@ window.syncAccountLinks = syncAccountLinks;
 (function() {
   var buster = Date.now() + '_' + Math.floor(Math.random() * 1000000);
   var s = document.createElement('script');
-  s.src = (location.protocol.indexOf('http') === 0) ? 'account.js?v=' + buster : 'account.js';
+  s.src = (location.protocol.indexOf('http') === 0) ? 'checkout.js?v=' + buster : 'checkout.js';
   s.async = false;
   s.onload = function() {
     if (typeof syncAccountLinks === 'function') syncAccountLinks();
   };
-  (document.head || document.documentElement).appendChild(s); var c=document.createElement('script'); c.src='checkout.js?v='+buster; c.async=false; (document.head || document.documentElement).appendChild(c);
+  (document.head || document.documentElement).appendChild(s); var c=document.createElement('script'); c.src='account.js?v='+buster; c.async=false; (document.head || document.documentElement).appendChild(c);
 })();
 </script>
 <style>
