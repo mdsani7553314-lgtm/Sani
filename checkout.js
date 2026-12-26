@@ -1,37 +1,138 @@
-(function(){
-var BLUE='#2563eb',NAVY='#0b2a5b',SKY='#eaf2ff';
-var BKASH_IMG='/bkash.png?v=real1',NAGAD_IMG='/nagad.png?v=real1',BKASH_ICONS='/bkash-icons.png?v=real1',WALLET_IMG='/wallet-icon.png?v=real1';
-var METHODS={bKash:{num:'01328971290',ussd:'*247#',img:BKASH_IMG},Nagad:{num:'01861649103',ussd:'*167#',img:NAGAD_IMG}};
-var user=null,method='bKash',payType='instant',invoice='',lastPack=null,lastUid='',playerName='';
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function txt(e){return(e&&e.innerText||'').replace(/\s+/g,' ').trim()}
-function parsePack(t){var m=t.match(/(.+?)\s+(?:BDT|\u09f3)\s*([\d,]+)/i);if(!m)return null;return{name:m[1].replace(/\s+/g,' ').trim(),price:parseFloat(m[2].replace(/,/g,''))}}
-function findPack(){if(lastPack)return lastPack;var els=[].slice.call(document.querySelectorAll('button,div,li,label'));for(var i=0;i<els.length;i++){var t=txt(els[i]);if(t.length>120)continue;var p=parsePack(t);if(p&&/diamond|weekly|monthly|level|evo|membership|\u09a1\u09be\u09df\u09ae\u09a8\u09cd\u09a1/i.test(t)){lastPack=p;return p}}return null}
-function findUid(){if(lastUid)return lastUid;var ins=[].slice.call(document.querySelectorAll('input'));for(var i=0;i<ins.length;i++){var v=(ins[i].value||'').trim();if(/^\d{5,}$/.test(v)){lastUid=v;return v}}return ''}
-function balance(){return user&&user.balance!=null?parseFloat(user.balance)||0:0}
-function newInvoice(){var s='',c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
-function realImg(src,alt,style){return '<img src="'+src+'" alt="'+alt+'" style="display:block;margin:0 auto;max-width:100%;object-fit:contain;background:#fff;'+(style||'')+'">'}
-function trustLogo(){return '<div style="text-align:center"><img src="/Main%20logo.jpg" alt="TRUST FFX" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:4px solid #fff;box-shadow:0 8px 24px rgba(11,42,91,.22)"><div style="font-weight:900;color:'+NAVY+';font-size:24px;letter-spacing:.5px;margin-top:6px">TRUST FFX</div></div>'}
-function page(html){closePage();var d=document.createElement('div');d.id='trustCheckoutPage';d.setAttribute('style','position:fixed;inset:0;z-index:99999;overflow:auto;background:linear-gradient(180deg,#dbeafe 0,#eff6ff 260px,#f8fbff 100%);font-family:Arial,sans-serif;color:#111827;padding:18px 14px 44px;box-sizing:border-box');d.innerHTML='<div style="max-width:520px;margin:0 auto">'+html+'</div>';document.body.appendChild(d);document.body.style.overflow='hidden';return d}
-function closePage(){var d=document.getElementById('trustCheckoutPage');if(d)d.remove();document.body.style.overflow=''}
-function backBtn(label){return '<button id="tcBack" style="border:0;background:#fff;width:42px;height:42px;border-radius:50%;box-shadow:0 4px 14px rgba(11,42,91,.16);font-size:22px;color:'+NAVY+'">\u2190</button><div style="font-weight:800;color:'+NAVY+'">'+label+'</div>'}
-function head(label){return '<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">'+backBtn(label)+'</div>'}
-function loginPrompt(){var d=page(head('Back')+trustLogo()+'<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center;box-shadow:0 10px 30px rgba(11,42,91,.12)"><h2 style="color:'+NAVY+';margin:0 0 10px">Login Required</h2><p style="color:#475569;line-height:1.6">Please login first to continue your purchase.</p><button id="tcLogin" style="background:'+BLUE+';color:#fff;border:0;border-radius:12px;padding:14px 28px;font-weight:800;font-size:16px;width:100%">Login / Register</button></div>');d.querySelector('#tcBack').onclick=closePage;d.querySelector('#tcLogin').onclick=function(){closePage();var b=[].slice.call(document.querySelectorAll('button,a')).filter(function(e){return/login|register/i.test(txt(e))})[0];if(b)b.click()}}
-function openSelect(p,uid){var d=page(head('Checkout')+trustLogo()+'<div style="display:flex;justify-content:space-between;align-items:center;margin:24px 2px 14px"><b style="color:'+NAVY+';font-size:18px">Select Payment Method</b><span style="background:'+SKY+';color:'+BLUE+';font-weight:800;padding:7px 12px;border-radius:999px">BDT '+p.price+'</span></div><div style="display:flex;gap:14px;align-items:stretch"><button data-method="bKash" style="flex:1;background:#fff;border:2px solid #dbeafe;border-radius:18px;padding:18px 10px;box-shadow:0 8px 24px rgba(11,42,91,.10);display:flex;align-items:center;justify-content:center;min-height:150px">'+realImg(BKASH_IMG,'bKash','width:100%;height:112px;border-radius:12px')+'</button><button data-method="Nagad" style="flex:1;background:#fff;border:2px solid #dbeafe;border-radius:18px;padding:18px 10px;box-shadow:0 8px 24px rgba(11,42,91,.10);display:flex;align-items:center;justify-content:center;min-height:150px">'+realImg(NAGAD_IMG,'Nagad','width:100%;height:112px;border-radius:12px')+'</button></div><div style="background:#fff;border-radius:16px;padding:16px;margin-top:16px;box-shadow:0 8px 24px rgba(11,42,91,.08);color:#334155;line-height:1.7"><b style="color:'+NAVY+'">Order Summary</b><br>'+esc(p.name)+'<br>Player ID: <b>'+esc(uid)+'</b>'+(playerName?'<br>Player Name: <b>'+esc(playerName)+'</b>':'')+'<br>Total: <b style="color:'+BLUE+'">BDT '+p.price+'</b></div>');d.querySelector('#tcBack').onclick=closePage;[].slice.call(d.querySelectorAll('[data-method]')).forEach(function(b){b.onclick=function(){method=b.getAttribute('data-method');openMethod(p,uid)}})}
-function nagadStrip(){var icons=[['\u2197','\u09b8\u09c7\u09a8\u09cd\u09a1 \u09ae\u09be\u09a8\u09bf',1],['\ud83d\udcf1','\u09ae\u09cb\u09ac\u09be\u0987\u09b2 \u09b0\u09bf\u099a\u09be\u09b0\u09cd\u099c',0],['\ud83d\udcb3','\u0995\u09cd\u09af\u09be\u09b6 \u0986\u0989\u099f',0],['\ud83d\udcb0','\u09aa\u09c7\u09ae\u09c7\u09a8\u09cd\u099f',0],['\ud83c\udf9\ufe0f','\u099f\u09bf\u0995\u09c7\u099f',0],['\ud83d\udcb8','\u09b0\u09c7\u09ae\u09bf\u099f\u09cd\u09af\u09be\u09a8\u09cd\u09b8',0]];return '<div style="background:#fff;padding:14px 8px 10px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center">'+icons.map(function(x){return '<div><div style="width:42px;height:42px;margin:0 auto;border-radius:50%;background:'+(x[2]?'#e8f8ee':'#fff3e8')+';border:'+(x[2]?'2px solid #22c55e':'1px solid #fed7aa')+';display:flex;align-items:center;justify-content:center;font-size:19px">'+x[0]+'</div><div style="font-size:10px;margin-top:5px;color:#334155;line-height:1.25">'+x[1]+'</div></div>'}).join('')+'</div>'}
-function openMethod(p,uid){var m=METHODS[method];var strip=method==='bKash'?'<div style="background:#fff;padding:6px 0">'+realImg(BKASH_ICONS,'bKash icons','width:100%;height:auto;border-radius:0')+'</div>':nagadStrip();var d=page(head('Payment')+'<div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(11,42,91,.14)"><div style="background:#fff;padding:18px 16px 10px;text-align:center">'+realImg(m.img,method,'width:auto;max-width:82%;height:96px')+'<div style="margin-top:8px;color:'+NAVY+';font-weight:800">Total Amount: <span style="color:'+BLUE+';font-size:20px">BDT '+p.price+'</span></div></div>'+strip+'<div style="padding:20px 18px 22px"><div style="background:'+SKY+';border-radius:14px;padding:15px;line-height:1.75;color:#1e3a5f"><b>\u09b8\u09c7\u09a8\u09cd\u09a1 \u09ae\u09be\u09a8\u09bf \u0995\u09b0\u09c1\u09a8</b><br>'+method+' Number: <b style="font-size:19px;letter-spacing:.5px">'+m.num+'</b> <button id="tcCopy" style="border:0;background:'+BLUE+';color:#fff;border-radius:8px;padding:6px 12px;font-weight:700">Copy</button><br>Amount: <b>BDT '+p.price+'</b><br>Reference / Invoice: <b>'+invoice+'</b><br><span style="color:#64748b">Dial '+m.ussd+' or use the '+method+' app, choose Send Money, then enter the Transaction ID below.</span></div><label style="display:block;font-weight:800;color:'+NAVY+';margin:18px 0 8px">Transaction ID (TrxID)</label><input id="tcTrx" placeholder="Enter TrxID" autocomplete="off" style="width:100%;box-sizing:border-box;border:2px solid #bfdbfe;border-radius:12px;padding:15px;font-size:17px;text-transform:uppercase;outline:none"><div id="tcErr" style="color:#dc2626;font-weight:700;margin-top:8px;min-height:20px"></div><button id="tcVerify" style="width:100%;background:'+BLUE+';color:#fff;border:0;border-radius:13px;padding:16px;font-size:17px;font-weight:900;margin-top:8px">Verify Payment</button><button id="tcChange" style="width:100%;background:#fff;color:'+BLUE+';border:2px solid #bfdbfe;border-radius:13px;padding:13px;font-size:15px;font-weight:800;margin-top:10px">Change Payment Method</button></div></div>');d.querySelector('#tcBack').onclick=function(){openSelect(p,uid)};d.querySelector('#tcChange').onclick=function(){openSelect(p,uid)};d.querySelector('#tcCopy').onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(m.num);this.textContent='Copied'};d.querySelector('#tcVerify').onclick=function(){submitOrder(p,uid,d)}}
-function submitOrder(p,uid,d,forced){var trx=forced||(d.querySelector('#tcTrx')?d.querySelector('#tcTrx').value.trim().toUpperCase():'');var err=d.querySelector('#tcErr');if(!forced&&!/^[A-Z0-9]{6,20}$/.test(trx)){if(err)err.textContent='Please enter a valid Transaction ID.';return}var btn=d.querySelector('#tcVerify');if(btn){btn.disabled=true;btn.textContent='Verifying...'}fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pack:p.name,price:p.price,uid:uid,playerName:playerName,method:payType==='wallet'?'Wallet':method,trxid:trx,invoice:invoice})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){if(!x.ok||x.j.error)throw new Error(x.j.error||'Order failed');successPage(p,uid,trx)}).catch(function(e){if(btn){btn.disabled=false;btn.textContent='Verify Payment'}if(err)err.textContent=e.message||'Something went wrong. Please try again.';else alert(e.message||'Something went wrong.')})}
-function successPage(p,uid,trx){var inv=invoice;var d=page('<div style="text-align:center;margin-top:34px">'+trustLogo()+'<div style="background:#fff;border-radius:20px;padding:28px 20px;margin-top:24px;box-shadow:0 12px 32px rgba(11,42,91,.13)"><div style="font-size:58px">\u2705</div><h2 style="color:'+NAVY+';margin:8px 0">Order Submitted!</h2><p style="color:#475569;line-height:1.7">'+esc(p.name)+'<br>Player ID: <b>'+esc(uid)+'</b><br>Amount: <b>BDT '+p.price+'</b><br>Invoice: <b>'+inv+'</b>'+(trx?'<br>TrxID: <b>'+esc(trx)+'</b>':'')+'<br>Your order is pending verification. Diamonds will be delivered after payment confirmation.</p><button id="tcDone" style="width:100%;background:'+BLUE+';color:#fff;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:900">Done</button></div></div>');d.querySelector('#tcDone').onclick=closePage}
-function walletPage(p,uid){var bal=balance();if(bal<p.price){var d=page(head('Wallet Pay')+trustLogo()+'<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center;box-shadow:0 10px 30px rgba(11,42,91,.12)">'+realImg(WALLET_IMG,'TRUST FFX Wallet','height:110px;width:auto')+'<h2 style="color:'+NAVY+'">Insufficient Wallet Balance</h2><p style="color:#475569;line-height:1.7">Your balance: <b>BDT '+bal+'</b><br>Required: <b>BDT '+p.price+'</b><br>Please use Instant Payment instead.</p><button id="tcInstant" style="width:100%;background:'+BLUE+';color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px">Pay with bKash / Nagad</button></div>');d.querySelector('#tcBack').onclick=closePage;d.querySelector('#tcInstant').onclick=function(){payType='instant';invoice=newInvoice();openSelect(p,uid)};return}invoice=newInvoice();var d2=page(head('Wallet Pay')+trustLogo()+'<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center;box-shadow:0 10px 30px rgba(11,42,91,.12)">'+realImg(WALLET_IMG,'TRUST FFX Wallet','height:110px;width:auto')+'<h2 style="color:'+NAVY+'">Confirm Wallet Payment</h2><p style="color:#475569;line-height:1.7">'+esc(p.name)+'<br>Player ID: <b>'+esc(uid)+'</b><br>Amount: <b>BDT '+p.price+'</b><br>Wallet Balance: <b>BDT '+bal+'</b></p><div id="tcErr" style="color:#dc2626;font-weight:700;min-height:20px"></div><button id="tcVerify" style="width:100%;background:'+BLUE+';color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px">Confirm Payment</button></div>');d2.querySelector('#tcBack').onclick=closePage;d2.querySelector('#tcVerify').onclick=function(){submitOrder(p,uid,d2,'WALLET-'+invoice)}}
-function openPayment(){var p=findPack(),uid=findUid();var mm=(document.body.innerText||'').match(/Player Name[:\s]+([^\n]+)/i);if(mm)playerName=mm[1].trim();if(!user){fetch('/api/auth/me').then(function(r){return r.json()}).then(function(j){user=j.user||null;if(user)openPayment();else loginPrompt()}).catch(function(){loginPrompt()});return}if(!p){alert('Please select a diamond pack first.');return}if(!uid){alert('Please enter your Player ID first.');return}if(payType==='wallet')walletPage(p,uid);else{invoice=newInvoice();openSelect(p,uid)}}
-function openMyOrders(){if(!user){loginPrompt();return}var d=page(head('My Orders')+trustLogo()+'<div id="tcOrders" style="margin-top:22px;color:#475569;text-align:center">Loading orders...</div>');d.querySelector('#tcBack').onclick=closePage;fetch('/api/my-orders').then(function(r){return r.json()}).then(function(j){var list=j.orders||j||[];var box=d.querySelector('#tcOrders');if(!list.length){box.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px">No orders yet.</div>';return}box.innerHTML=list.map(function(o){return '<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;text-align:left;box-shadow:0 6px 18px rgba(11,42,91,.08);line-height:1.65;color:#334155"><b style="color:'+NAVY+'">'+esc(o.pack||o.product||'Order')+'</b><br>UID: '+esc(o.uid||'')+'<br>Amount: BDT '+esc(o.price||o.amount||'')+'<br>Method: '+esc(o.method||'')+'<br>Status: <b style="color:'+BLUE+'">'+esc(o.status||'Pending')+'</b>'+(o.invoice?'<br>Invoice: '+esc(o.invoice):'')+'</div>'}).join('')}).catch(function(){d.querySelector('#tcOrders').textContent='Could not load orders.'})}
-document.addEventListener('input',function(e){var v=(e.target.value||'').trim();if(/^\d{5,}$/.test(v))lastUid=v});
-document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el||el.closest('#trustCheckoutPage'))return;var t=txt(el);var pp=parsePack(t);if(pp&&t.length<120&&/diamond|weekly|monthly|level|evo|membership/i.test(t))lastPack=pp;if(el.id==='buyBtn'||/^buy now$/i.test(t)){e.preventDefault();e.stopPropagation();openPayment();return}if(/my orders/i.test(t)){e.preventDefault();openMyOrders()}});
-function walletCardHTML(){return '<div style="text-align:center;padding:6px 4px">'+realImg(WALLET_IMG,'TRUST FFX Wallet','height:96px;width:auto;max-width:90%;border-radius:12px')+'<div style="font-weight:900;color:'+NAVY+';font-size:17px;margin-top:8px">TRUST FFX \u0993\u09df\u09be\u09b2\u09c7\u099f</div></div>'}
-function instantCardHTML(){return '<div style="text-align:center;padding:6px 4px"><div style="display:flex;gap:10px;align-items:center;justify-content:center"><div style="flex:1;background:#fff;border-radius:12px;padding:6px">'+realImg(BKASH_IMG,'bKash','width:100%;height:76px;border-radius:8px')+'</div><div style="flex:1;background:#fff;border-radius:12px;padding:6px">'+realImg(NAGAD_IMG,'Nagad','width:100%;height:76px;border-radius:8px')+'</div></div><div style="font-weight:900;color:'+NAVY+';font-size:17px;margin-top:8px">Auto Payment</div></div>'}
-function fix(){try{[].slice.call(document.querySelectorAll('.po')).forEach(function(c){var dp=(c.getAttribute('data-pay')||'').toLowerCase();var isW=dp.indexOf('wallet')>-1;if(!c.dataset.tcClick){c.dataset.tcClick='1';c.addEventListener('click',function(){payType=isW?'wallet':'instant'})}if(c.innerHTML.indexOf(isW?'wallet-icon.png':'bkash.png')===-1){c.innerHTML=isW?walletCardHTML():instantCardHTML()}});var pw=document.querySelector('#payWallet');if(pw&&!pw.dataset.realLogo){pw.dataset.realLogo='1';pw.innerHTML=walletCardHTML()}var pi=document.querySelector('#payInstant');if(pi&&!pi.dataset.realLogo){pi.dataset.realLogo='1';pi.innerHTML=instantCardHTML()}[].slice.call(document.querySelectorAll('button[data-m]')).forEach(function(b){if(b.dataset.realLogo)return;var mm=(b.getAttribute('data-m')||'').toLowerCase();if(mm.indexOf('bkash')>-1){b.dataset.realLogo='1';b.innerHTML=realImg(BKASH_IMG,'bKash','width:100%;height:100px;border-radius:12px')}else if(mm.indexOf('nagad')>-1){b.dataset.realLogo='1';b.innerHTML=realImg(NAGAD_IMG,'Nagad','width:100%;height:100px;border-radius:12px')}});if(user){['uidBuy','luBuy','evoBuy','memBuy','bBuy'].forEach(function(id){var b=document.getElementById(id);if(b&&/login/i.test(b.textContent))b.textContent='Buy Now'})}if(document.body&&!document.getElementById('tcSupport')){var s=document.createElement('a');s.id='tcSupport';s.href='https://wa.me/8801861649103';s.target='_blank';s.rel='noopener';s.setAttribute('style','position:fixed;right:16px;bottom:18px;z-index:99998;background:'+BLUE+';color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-weight:800;font-size:14px;padding:12px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(11,42,91,.28)');s.textContent='\ud83c\udfa7 Support';document.body.appendChild(s)}}catch(e){}}
-var st=document.createElement('style');st.textContent='#buyBtn{display:block!important;width:min(420px,100%)!important;margin:14px auto!important;text-align:center!important}.po img{object-fit:contain!important}.po{background:#fff!important}.po::before,.po::after{content:none!important;display:none!important;background:none!important}';document.head.appendChild(st);
-fetch('/api/auth/me').then(function(r){return r.json()}).then(function(j){user=j.user||null;fix()}).catch(function(){fix()});
-setInterval(fix,250);document.addEventListener('DOMContentLoaded',fix);window.addEventListener('load',fix);try{new MutationObserver(function(){fix()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}fix();
+(function () {
+  var BLUE = '#2563eb';
+  var NAVY = '#0b2a5b';
+  var BK = '/bkash.png?v=real1';
+  var NG = '/nagad.png?v=real1';
+  var BKI = '/bkash-icons.png?v=real1';
+  var WL = '/wallet-icon.png?v=real1';
+  var user = null;
+  var method = 'bKash';
+  var payType = 'instant';
+  var invoice = '';
+  var pack = null;
+  var uid = '';
+  function esc(s) { return String(s == null ? '' : s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;'); }
+  function img(src, alt, style) { return '<img src="' + src + '" alt="' + alt + '" style="display:block;margin:0 auto;max-width:100%;object-fit:contain;background:#fff;' + style + '">'; }
+  function logo() { return '<div style="text-align:center"><img src="/Main%20logo.jpg" alt="TRUST FFX" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:4px solid #fff"><div style="font-weight:900;color:' + NAVY + ';font-size:24px;margin-top:6px">TRUST FFX</div></div>'; }
+  function closePage() { var d = document.getElementById('trustCheckoutPage'); if (d) d.remove(); document.body.style.overflow = ''; }
+  function page(html) { closePage(); var d = document.createElement('div'); d.id = 'trustCheckoutPage'; d.setAttribute('style', 'position:fixed;inset:0;z-index:99999;overflow:auto;background:linear-gradient(180deg,#dbeafe,#f8fbff);font-family:Arial,sans-serif;padding:18px 14px 44px;box-sizing:border-box'); d.innerHTML = '<div style="max-width:520px;margin:0 auto">' + html + '</div>'; document.body.appendChild(d); document.body.style.overflow = 'hidden'; return d; }
+  function head(label) { return '<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button id="tcBack" style="border:0;background:#fff;width:42px;height:42px;border-radius:50%;font-size:22px;color:' + NAVY + '">\u2190</button><div style="font-weight:800;color:' + NAVY + '">' + label + '</div></div>'; }
+  function newInvoice() { var s = '', c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', i; for (i = 0; i < 6; i++) s += c.charAt(Math.floor(Math.random() * c.length)); return s; }
+  function balance() { return user && user.balance != null ? parseFloat(user.balance) || 0 : 0; }
+  function findPack() {
+    if (pack) return pack;
+    var el = document.querySelector('.pk.on') || document.querySelector('.pk');
+    if (el) { pack = { name: el.getAttribute('data-name') || el.innerText, price: parseFloat(el.getAttribute('data-price')) || 0 }; }
+    return pack;
+  }
+  function findUid() {
+    var ins = document.querySelectorAll('input'), i, v;
+    for (i = 0; i < ins.length; i++) { v = (ins[i].value || '').trim(); if (/^[0-9]{5,}$/.test(v)) { uid = v; return v; } }
+    return uid;
+  }
+  function loginPrompt() {
+    var d = page(head('Back') + logo() + '<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center"><h2 style="color:' + NAVY + '">Login Required</h2><p style="color:#475569">Please login first to continue your purchase.</p><button id="tcLogin" style="background:' + BLUE + ';color:#fff;border:0;border-radius:12px;padding:14px;width:100%;font-weight:800">Login / Register</button></div>');
+    d.querySelector('#tcBack').onclick = closePage;
+    d.querySelector('#tcLogin').onclick = function () { closePage(); location.hash = '#login'; };
+  }
+  function openSelect() {
+    var p = findPack(), u = findUid();
+    var d = page(head('Checkout') + logo() + '<div style="display:flex;justify-content:space-between;align-items:center;margin:24px 2px 14px"><b style="color:' + NAVY + ';font-size:18px">Select Payment Method</b><span style="background:#eaf2ff;color:' + BLUE + ';font-weight:800;padding:7px 12px;border-radius:999px">BDT ' + p.price + '</span></div>' + '<div style="display:flex;gap:14px"><button data-method="bKash" style="flex:1;background:#fff;border:2px solid #dbeafe;border-radius:18px;padding:18px 10px;min-height:150px;display:flex;align-items:center;justify-content:center">' + img(BK, 'bKash', 'width:100%;height:112px;border-radius:12px') + '</button><button data-method="Nagad" style="flex:1;background:#fff;border:2px solid #dbeafe;border-radius:18px;padding:18px 10px;min-height:150px;display:flex;align-items:center;justify-content:center">' + img(NG, 'Nagad', 'width:100%;height:112px;border-radius:12px') + '</button></div>' + '<div style="background:#fff;border-radius:16px;padding:16px;margin-top:16px;color:#334155;line-height:1.7"><b style="color:' + NAVY + '">Order Summary</b><br>' + esc(p.name) + '<br>Player ID: <b>' + esc(u) + '</b><br>Total: <b style="color:' + BLUE + '">BDT ' + p.price + '</b></div>');
+    d.querySelector('#tcBack').onclick = closePage;
+    var btns = d.querySelectorAll('[data-method]'), i;
+    for (i = 0; i < btns.length; i++) { btns[i].onclick = function () { method = this.getAttribute('data-method'); openMethod(); }; }
+  }
+  function nagadStrip() {
+    var items = ['সেন্ড মানি', 'মোবাইল রিচার্জ', 'ক্যাশ আউট', 'পেমেন্ট', 'টিকেট', 'রেমিট্যান্স'];
+    var icons = ['\u2197', '\ud83d\udcf1', '\ud83d\udcb3', '\ud83d\udcb0', '\ud83c\udf9', '\ud83d\udcb8'];
+    var html = '<div style="background:#fff;padding:14px 8px 10px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center">', i;
+    for (i = 0; i < items.length; i++) { html += '<div><div style="width:42px;height:42px;margin:0 auto;border-radius:50%;background:' + (i === 0 ? '#e8f8ee' : '#fff3e8') + ';border:' + (i === 0 ? '2px solid #22c55e' : '1px solid #fed7aa') + ';display:flex;align-items:center;justify-content:center;font-size:19px">' + icons[i] + '</div><div style="font-size:10px;margin-top:5px;color:#334155">' + items[i] + '</div></div>'; }
+    return html + '</div>';
+  }
+  function openMethod() {
+    var p = findPack(), u = findUid();
+    var isBk = method === 'bKash';
+    var num = isBk ? '01328971290' : '01861649103';
+    var ussd = isBk ? '*247#' : '*167#';
+    var strip = isBk ? '<div style="background:#fff;padding:6px 0">' + img(BKI, 'bKash icons', 'width:100%;height:auto') + '</div>' : nagadStrip();
+    var d = page(head('Payment') + '<div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(11,42,91,.14)"><div style="background:#fff;padding:18px 16px 10px;text-align:center">' + img(isBk ? BK : NG, method, 'width:auto;max-width:82%;height:96px') + '<div style="margin-top:8px;color:' + NAVY + ';font-weight:800">Total Amount: <span style="color:' + BLUE + ';font-size:20px">BDT ' + p.price + '</span></div></div>' + strip + '<div style="padding:20px 18px 22px"><div style="background:#eaf2ff;border-radius:14px;padding:15px;line-height:1.75;color:#1e3a5f"><b>সেন্ড মানি করুন</b><br>' + method + ' Number: <b style="font-size:19px">' + num + '</b> <button id="tcCopy" style="border:0;background:' + BLUE + ';color:#fff;border-radius:8px;padding:6px 12px;font-weight:700">Copy</button><br>Amount: <b>BDT ' + p.price + '</b><br>Reference / Invoice: <b>' + invoice + '</b><br><span style="color:#64748b">Dial ' + ussd + ' or use the ' + method + ' app, choose Send Money, then enter the Transaction ID below.</span></div><label style="display:block;font-weight:800;color:' + NAVY + ';margin:18px 0 8px">Transaction ID (TrxID)</label><input id="tcTrx" placeholder="Enter TrxID" autocomplete="off" style="width:100%;box-sizing:border-box;border:2px solid #bfdbfe;border-radius:12px;padding:15px;font-size:17px;text-transform:uppercase"><div id="tcErr" style="color:#dc2626;font-weight:700;margin-top:8px;min-height:20px"></div><button id="tcVerify" style="width:100%;background:' + BLUE + ';color:#fff;border:0;border-radius:13px;padding:16px;font-size:17px;font-weight:900">Verify Payment</button><button id="tcChange" style="width:100%;background:#fff;color:' + BLUE + ';border:2px solid #bfdbfe;border-radius:13px;padding:13px;font-weight:800;margin-top:10px">Change Payment Method</button></div></div>');
+    d.querySelector('#tcBack').onclick = openSelect;
+    d.querySelector('#tcChange').onclick = openSelect;
+    d.querySelector('#tcCopy').onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(num); this.textContent = 'Copied'; };
+    d.querySelector('#tcVerify').onclick = function () { submit(d, ''); };
+  }
+  function submit(d, forced) {
+    var p = findPack(), u = findUid();
+    var trx = forced || d.querySelector('#tcTrx').value.trim().toUpperCase();
+    var err = d.querySelector('#tcErr');
+    if (!forced && !/^[A-Z0-9]{6,20}$/.test(trx)) { err.textContent = 'Please enter a valid Transaction ID.'; return; }
+    var btn = d.querySelector('#tcVerify'); btn.disabled = true; btn.textContent = 'Verifying...';
+    fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: p.name, price: p.price, uid: u, method: payType === 'wallet' ? 'Wallet' : method, trxid: trx, invoice: invoice }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) { if (!x.ok || x.j.error) throw new Error(x.j.error || 'Order failed'); success(trx); })
+      .catch(function (e) { btn.disabled = false; btn.textContent = 'Verify Payment'; err.textContent = e.message || 'Something went wrong.'; });
+  }
+  function success(trx) {
+    var p = findPack(), u = findUid();
+    var d = page('<div style="text-align:center;margin-top:34px">' + logo() + '<div style="background:#fff;border-radius:20px;padding:28px 20px;margin-top:24px"><div style="font-size:58px">\u2705</div><h2 style="color:' + NAVY + '">Order Submitted!</h2><p style="color:#475569;line-height:1.7">' + esc(p.name) + '<br>Player ID: <b>' + esc(u) + '</b><br>Amount: <b>BDT ' + p.price + '</b><br>Invoice: <b>' + invoice + '</b>' + (trx ? '<br>TrxID: <b>' + esc(trx) + '</b>' : '') + '</p><button id="tcDone" style="width:100%;background:' + BLUE + ';color:#fff;border:0;border-radius:13px;padding:15px;font-weight:900">Done</button></div></div>');
+    d.querySelector('#tcDone').onclick = closePage;
+  }
+  function walletPage() {
+    var p = findPack(), u = findUid(), bal = balance();
+    invoice = newInvoice();
+    if (bal < p.price) {
+      var d = page(head('Wallet Pay') + logo() + '<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center">' + img(WL, 'TRUST FFX Wallet', 'height:110px;width:auto') + '<h2 style="color:' + NAVY + '">Insufficient Wallet Balance</h2><p style="color:#475569;line-height:1.7">Your balance: <b>BDT ' + bal + '</b><br>Required: <b>BDT ' + p.price + '</b></p><button id="tcInstant" style="width:100%;background:' + BLUE + ';color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900">Pay with bKash / Nagad</button></div>');
+      d.querySelector('#tcBack').onclick = closePage;
+      d.querySelector('#tcInstant').onclick = function () { payType = 'instant'; invoice = newInvoice(); openSelect(); };
+      return;
+    }
+    var d2 = page(head('Wallet Pay') + logo() + '<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center">' + img(WL, 'TRUST FFX Wallet', 'height:110px;width:auto') + '<h2 style="color:' + NAVY + '">Confirm Wallet Payment</h2><p style="color:#475569;line-height:1.7">' + esc(p.name) + '<br>Player ID: <b>' + esc(u) + '</b><br>Amount: <b>BDT ' + p.price + '</b><br>Wallet Balance: <b>BDT ' + bal + '</b></p><div id="tcErr" style="color:#dc2626;font-weight:700;min-height:20px"></div><button id="tcVerify" style="width:100%;background:' + BLUE + ';color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900">Confirm Payment</button></div>');
+    d2.querySelector('#tcBack').onclick = closePage;
+    d2.querySelector('#tcVerify').onclick = function () { submit(d2, 'WALLET-' + invoice); };
+  }
+  function openPayment() {
+    var p = findPack(), u = findUid();
+    var sel = document.querySelector('.po.on');
+    if (sel) payType = (sel.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant';
+    if (!user) {
+      fetch('/api/auth/me').then(function (r) { return r.json(); }).then(function (j) { user = j.user || null; if (user) openPayment(); else loginPrompt(); }).catch(loginPrompt);
+      return;
+    }
+    if (!p || !p.price) { alert('Please select a diamond pack first.'); return; }
+    if (!u) { alert('Please enter your Player ID first.'); return; }
+    invoice = newInvoice();
+    if (payType === 'wallet') walletPage(); else openSelect();
+  }
+  function fix() {
+    try {
+      if (user) {
+        var ids = ['uidBuy', 'luBuy', 'evoBuy', 'memBuy', 'bBuy'], i, b;
+        for (i = 0; i < ids.length; i++) { b = document.getElementById(ids[i]); if (b && /login/i.test(b.textContent)) b.textContent = 'Buy Now'; }
+        var els = document.querySelectorAll('div,p,span');
+        for (i = 0; i < els.length; i++) { if (els[i].children.length === 0 && /please login to purchase/i.test(els[i].textContent)) els[i].style.display = 'none'; }
+      }
+      if (document.body && !document.getElementById('tcSupport')) {
+        var s = document.createElement('a');
+        s.id = 'tcSupport'; s.href = 'https://wa.me/8801861649103'; s.target = '_blank'; s.rel = 'noopener';
+        s.setAttribute('style', 'position:fixed;right:16px;bottom:86px;z-index:99998;background:' + BLUE + ';color:#fff;text-decoration:none;font-family:Arial,sans-serif;font-weight:800;font-size:14px;padding:12px 16px;border-radius:999px;box-shadow:0 10px 24px rgba(11,42,91,.28)');
+        s.textContent = 'Support';
+        document.body.appendChild(s);
+      }
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('button,a') : null;
+    if (!el || el.closest('#trustCheckoutPage')) return;
+    if (el.classList && el.classList.contains('pk')) { pack = { name: el.getAttribute('data-name') || el.innerText, price: parseFloat(el.getAttribute('data-price')) || 0 }; return; }
+    if (el.classList && el.classList.contains('po')) { payType = (el.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant'; return; }
+    var buyIds = ['uidBuy', 'luBuy', 'evoBuy', 'memBuy', 'bBuy', 'buyBtn'];
+    if (buyIds.indexOf(el.id) > -1 || /^buy now$/i.test(el.innerText.trim())) { e.preventDefault(); e.stopPropagation(); openPayment(); }
+  }, true);
+  var st = document.createElement('style');
+  st.textContent = '#uidBuy,#luBuy,#evoBuy,#memBuy,#bBuy{display:block;margin-left:auto;margin-right:auto;text-align:center}';
+  document.head.appendChild(st);
+  fetch('/api/auth/me').then(function (r) { return r.json(); }).then(function (j) { user = j.user || null; fix(); }).catch(function () { fix(); });
+  setInterval(fix, 500);
+  document.addEventListener('DOMContentLoaded', fix);
+  window.addEventListener('load', fix);
 })();
-(function(){var orig=window.fetch;window.fetch=function(url,opt){try{if(typeof url==='string'&&url.indexOf('/api/auth/')>-1){return orig.apply(this,arguments).then(function(r){r.clone().json().then(function(){setTimeout(function(){fetch('/api/auth/me').then(function(x){return x.json()}).then(function(j){window.__tcUser=j.user||null}).catch(function(){})},300)}).catch(function(){});return r})}}catch(e){}return orig.apply(this,arguments)}})();
