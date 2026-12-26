@@ -108,7 +108,7 @@
       if (user) {
         var ids = ['uidBuy', 'luBuy', 'evoBuy', 'memBuy', 'bBuy'], i, b;
         for (i = 0; i < ids.length; i++) { b = document.getElementById(ids[i]); if (b && /login/i.test(b.textContent)) b.textContent = 'Buy Now'; }
-        var els = document.querySelectorAll('div,p,span');
+        var links = document.querySelectorAll('a'); for (i = 0; i < links.length; i++) { if (/^login$/i.test(links[i].textContent.trim()) && links[i].closest('main,section,div')) { links[i].textContent = 'Buy Now'; links[i].removeAttribute('href'); links[i].style.cursor = 'pointer'; } } var els = document.querySelectorAll('div,p,span');
         for (i = 0; i < els.length; i++) { if (els[i].children.length === 0 && /please login to purchase/i.test(els[i].textContent)) els[i].style.display = 'none'; }
       }
       if (document.body && !document.getElementById('tcSupport')) {
