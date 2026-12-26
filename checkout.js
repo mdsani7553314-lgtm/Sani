@@ -30,7 +30,7 @@
     for (i = 0; i < ins.length; i++) { v = (ins[i].value || '').trim(); if (/^[0-9]{5,}$/.test(v)) { uid = v; return v; } }
     return uid;
   }
-  function (location.hash = '#login') {
+  function loginPrompt() { location.hash = '#login'; return;
     var d = page(head('Back') + logo() + '<div style="background:#fff;border-radius:18px;padding:22px;margin-top:22px;text-align:center"><h2 style="color:' + NAVY + '">Login Required</h2><p style="color:#475569">Please login first to continue your purchase.</p><button id="tcLogin" style="background:' + BLUE + ';color:#fff;border:0;border-radius:12px;padding:14px;width:100%;font-weight:800">Login / Register</button></div>');
     d.querySelector('#tcBack').onclick = closePage;
     d.querySelector('#tcLogin').onclick = function () { closePage(); location.hash = '#login'; };
