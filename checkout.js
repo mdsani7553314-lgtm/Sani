@@ -21,7 +21,7 @@
   function balance() { return user && user.balance != null ? parseFloat(user.balance) || 0 : 0; }
   function findPack() {
     if (pack) return pack;
-    var el = document.querySelector('.pk.on') || document.querySelector('.pk');
+    var el = null; document.querySelectorAll('.pk.on').forEach(function (x) { if (x.offsetParent !== null) el = x; }); if (!el) el = document.querySelector('.pk.on');
     if (el) { pack = { name: el.getAttribute('data-name') || el.innerText, price: parseFloat(el.getAttribute('data-price')) || 0 }; }
     return pack;
   }
@@ -92,7 +92,7 @@
   }
   function openPayment() {
     var p = findPack(), u = findUid();
-    var sel = document.querySelector('.po.on[data-pay]');
+    var sel = null; document.querySelectorAll('.po.on[data-pay]').forEach(function (x) { if (x.offsetParent !== null) sel = x; });
     if (window.__trustPayType) payType = window.__trustPayType; else if (sel) payType = (sel.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant';
     if (!user) {
       fetch('/api/auth/me', { credentials: 'include', cache: 'no-store', headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { syncUser(j && (j.user || j.data || null)); if (user) openPayment(); else (location.hash = '#login'); }).catch(function () { location.hash = '#login'; });
