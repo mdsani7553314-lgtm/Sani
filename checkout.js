@@ -120,7 +120,7 @@
       }
     } catch (e) {}
   }
-  document.addEventListener('click', function (e) {
+  window.__trustCheckout = { openPayment: openPayment, fetchMe: fetchMe }; document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('button,a') : null;
     if (!el || el.closest('#trustCheckoutPage')) return;
     if (el.classList && el.classList.contains('pk')) { pack = { name: el.getAttribute('data-name') || el.innerText, price: parseFloat(el.getAttribute('data-price')) || 0 }; return; }
