@@ -44,7 +44,7 @@
   }
   function nagadStrip() {
     var items = ['সেন্ড মানি', 'মোবাইল রিচার্জ', 'ক্যাশ আউট', 'পেমেন্ট', 'টিকেট', 'রেমিট্যান্স'];
-    var icons = ['\u2197', '\ud83d\udcf1', '\ud83d\udcb3', '\ud83d\udcb0', '\ud83c\udf9', '\ud83d\udcb8'];
+    var icons = ['\u2197', '\u{1F4F1}', '\u{1F4B3}', '\u{1F4B0}', '\u{1F3F9}', '\u{1F4B8}'];
     var html = '<div style="background:#fff;padding:14px 8px 10px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center">', i;
     for (i = 0; i < items.length; i++) { html += '<div><div style="width:42px;height:42px;margin:0 auto;border-radius:50%;background:' + (i === 0 ? '#e8f8ee' : '#fff3e8') + ';border:' + (i === 0 ? '2px solid #22c55e' : '1px solid #fed7aa') + ';display:flex;align-items:center;justify-content:center;font-size:19px">' + icons[i] + '</div><div style="font-size:10px;margin-top:5px;color:#334155">' + items[i] + '</div></div>'; }
     return html + '</div>';
@@ -109,7 +109,7 @@
         var ids = ['uidBuy', 'luBuy', 'evoBuy', 'memBuy', 'bBuy'], i, b;
         for (i = 0; i < ids.length; i++) { b = document.getElementById(ids[i]); if (b && /login/i.test(b.textContent)) b.textContent = 'Buy Now'; }
         var links = document.querySelectorAll('a'); for (i = 0; i < links.length; i++) { if (/^login$/i.test(links[i].textContent.trim()) && links[i].closest('main,section,div')) { links[i].textContent = 'Buy Now'; links[i].removeAttribute('href'); links[i].style.cursor = 'pointer'; } } var els = document.querySelectorAll('div,p,span');
-        for (i = 0; i < els.length; i++) { if (els[i].children.length === 0 && /please login to purchase/i.test(els[i].textContent)) els[i].style.display = 'none'; }
+        var els = document.querySelectorAll('div,p,span'); for (i = 0; i < els.length; i++) { if (els[i].children.length === 0 && /please login to purchase/i.test(els[i].textContent)) els[i].style.display = 'none'; }
       }
       if (document.body && !document.getElementById('tcSupport')) {
         var s = document.createElement('a');
@@ -126,7 +126,7 @@
     if (el.classList && el.classList.contains('pk')) { pack = { name: el.getAttribute('data-name') || el.innerText, price: parseFloat(el.getAttribute('data-price')) || 0 }; return; }
     if (el.classList && el.classList.contains('po')) { payType = (el.getAttribute('data-pay') || '').toLowerCase().indexOf('wallet') > -1 ? 'wallet' : 'instant'; return; }
     var buyIds = ['uidBuy', 'luBuy', 'evoBuy', 'memBuy', 'bBuy', 'buyBtn'];
-    if (buyIds.indexOf(el.id) > -1 || /^buy now$/i.test(el.innerText.trim())) { e.preventDefault(); e.stopPropagation(); openPayment(); }
+    if (buyIds.indexOf(el.id) > -1 || /buy now/i.test(el.innerText.trim())) { e.preventDefault(); e.stopPropagation(); openPayment(); }
   }, true);
   var st = document.createElement('style');
   st.textContent = '#uidBuy,#luBuy,#evoBuy,#memBuy,#bBuy{display:block;margin-left:auto;margin-right:auto;text-align:center}';
