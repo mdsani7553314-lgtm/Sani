@@ -67,7 +67,7 @@
     var err = d.querySelector('#tcErr');
     if (!forced && !/^[A-Z0-9]{6,20}$/.test(trx)) { err.textContent = 'সঠিক ট্রান্সজেকশন আইডি দিন।'; return; }
     var btn = d.querySelector('#tcVerify'); btn.disabled = true; btn.textContent = payType === 'wallet' ? 'Verifying...' : 'যাচাই হচ্ছে...';
-    fetch('/api/orders', { credentials: 'include', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: p.name, price: p.price, uid: u, method: payType === 'wallet' ? 'Wallet' : method, trxid: trx, invoice: invoice }) })
+    fetch('/api/orders', { credentials: 'include', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: p.name, amount: p.price, game_uid: u, method: payType === 'wallet' ? 'Wallet' : method, trxid: trx, invoice: invoice }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) { if (!x.ok || x.j.error) throw new Error(x.j.error || (payType === 'wallet' ? 'Order failed' : 'পেমেন্ট হয়নি')); success(trx); })
       .catch(function (e) { btn.disabled = false; btn.textContent = payType === 'wallet' ? 'Verify Payment' : 'পেমেন্ট যাচাই করুন'; err.textContent = e.message || (payType === 'wallet' ? 'Something went wrong.' : 'পেমেন্ট হয়নি। আবার চেষ্টা করুন।'); });
