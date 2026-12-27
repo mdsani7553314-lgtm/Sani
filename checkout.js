@@ -3,7 +3,7 @@
   var NAVY = '#0b2a5b';
   var BK = '/bkash.png?v=real1';
   var NG = '/nagad.png?v=real1';
-  var BKI = '/bkash-icons.png?v=real1';
+  var BKI = '/bkash-icons.png?v=real1'; var NGI = '/nagad-icons.png?v=real1';
   var WL = '/wallet-icon.png?v=real1';
   var user = null;
   var method = 'bKash';
@@ -55,7 +55,7 @@
     var num = isBk ? '01328971290' : '01861649103';
     var ussd = isBk ? '*247#' : '*167#';
     var strip = isBk ? '<div style="background:#fff;padding:6px 0">' + img(BKI, 'bKash icons', 'width:100%;height:auto') + '</div>' : nagadStrip();
-    var d = page(head('Payment') + '<div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(11,42,91,.14)"><div style="background:#fff;padding:18px 16px 10px;text-align:center">' + img(isBk ? BK : NG, method, 'width:auto;max-width:82%;height:96px') + '<div style="margin-top:8px;color:' + NAVY + ';font-weight:800">Total Amount: <span style="color:' + BLUE + ';font-size:20px">BDT ' + p.price + '</span></div></div>' + strip + '<div style="padding:20px 18px 22px"><div style="background:#eaf2ff;border-radius:14px;padding:15px;line-height:1.75;color:#1e3a5f"><b>সেন্ড মানি করুন</b><br>' + method + ' Number: <b style="font-size:19px">' + num + '</b> <button id="tcCopy" style="border:0;background:' + BLUE + ';color:#fff;border-radius:8px;padding:6px 12px;font-weight:700">Copy</button><br>Amount: <b>BDT ' + p.price + '</b><br>Reference / Invoice: <b>' + invoice + '</b><br><span style="color:#64748b">Dial ' + ussd + ' or use the ' + method + ' app, choose Send Money, then enter the Transaction ID below.</span></div><label style="display:block;font-weight:800;color:' + NAVY + ';margin:18px 0 8px">Transaction ID (TrxID)</label><input id="tcTrx" placeholder="Enter TrxID" autocomplete="off" style="width:100%;box-sizing:border-box;border:2px solid #bfdbfe;border-radius:12px;padding:15px;font-size:17px;text-transform:uppercase"><div id="tcErr" style="color:#dc2626;font-weight:700;margin-top:8px;min-height:20px"></div><button id="tcVerify" style="width:100%;background:' + BLUE + ';color:#fff;border:0;border-radius:13px;padding:16px;font-size:17px;font-weight:900">Verify Payment</button><button id="tcChange" style="width:100%;background:#fff;color:' + BLUE + ';border:2px solid #bfdbfe;border-radius:13px;padding:13px;font-weight:800;margin-top:10px">Change Payment Method</button></div></div>');
+    var d = page(head('পেমেন্ট') + '<div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(11,42,91,.14)"><div style="background:#fff;padding:18px 16px 10px;text-align:center">' + img(isBk ? BK : NG, method, 'width:auto;max-width:82%;height:96px') + '<div style="margin-top:8px;color:' + NAVY + ';font-weight:800">Total Amount: <span style="color:' + BLUE + ';font-size:20px">BDT ' + p.price + '</span></div></div>' + strip + '<div style="padding:20px 18px 22px"><div style="background:#eaf2ff;border-radius:14px;padding:15px;line-height:1.75;color:#1e3a5f"><b>সেন্ড মানি করুন</b><br>' + method + ' Number: <b style="font-size:19px">' + num + '</b> <button id="tcCopy" style="border:0;background:' + BLUE + ';color:#fff;border-radius:8px;padding:6px 12px;font-weight:700">কপি</button><br>Amount: <b>BDT ' + p.price + '</b><br>Reference / Invoice: <b>' + invoice + '</b><br><span style="color:#64748b">Dial ' + ussd + ' or use the ' + method + ' app, choose Send Money, then enter the Transaction ID below.</span></div><label style="display:block;font-weight:800;color:' + NAVY + ';margin:18px 0 8px">Transaction ID (TrxID)</label><input id="tcTrx" placeholder="TrxID দিন" autocomplete="off" style="width:100%;box-sizing:border-box;border:2px solid #bfdbfe;border-radius:12px;padding:15px;font-size:17px;text-transform:uppercase"><div id="tcErr" style="color:#dc2626;font-weight:700;margin-top:8px;min-height:20px"></div><button id="tcVerify" style="width:100%;background:' + BLUE + ';color:#fff;border:0;border-radius:13px;padding:16px;font-size:17px;font-weight:900">পেমেন্ট যাচাই করুন</button><button id="tcChange" style="width:100%;background:#fff;color:' + BLUE + ';border:2px solid #bfdbfe;border-radius:13px;padding:13px;font-weight:800;margin-top:10px">পেমেন্ট মাধ্যম বদলান</button></div></div>');
     d.querySelector('#tcBack').onclick = openSelect;
     d.querySelector('#tcChange').onclick = openSelect;
     d.querySelector('#tcCopy').onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(num); this.textContent = 'Copied'; };
@@ -65,12 +65,12 @@
     var p = findPack(), u = findUid();
     var trx = forced || d.querySelector('#tcTrx').value.trim().toUpperCase();
     var err = d.querySelector('#tcErr');
-    if (!forced && !/^[A-Z0-9]{6,20}$/.test(trx)) { err.textContent = 'Please enter a valid Transaction ID.'; return; }
-    var btn = d.querySelector('#tcVerify'); btn.disabled = true; btn.textContent = 'Verifying...';
+    if (!forced && !/^[A-Z0-9]{6,20}$/.test(trx)) { err.textContent = 'সঠিক ট্রান্সজেকশন আইডি দিন।'; return; }
+    var btn = d.querySelector('#tcVerify'); btn.disabled = true; btn.textContent = payType === 'wallet' ? 'Verifying...' : 'যাচাই হচ্ছে...';
     fetch('/api/orders', { credentials: 'include', method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack: p.name, price: p.price, uid: u, method: payType === 'wallet' ? 'Wallet' : method, trxid: trx, invoice: invoice }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) { if (!x.ok || x.j.error) throw new Error(x.j.error || 'Order failed'); success(trx); })
-      .catch(function (e) { btn.disabled = false; btn.textContent = 'Verify Payment'; err.textContent = e.message || 'Something went wrong.'; });
+      .catch(function (e) { btn.disabled = false; btn.textContent = payType === 'wallet' ? 'Verify Payment' : 'পেমেন্ট যাচাই করুন'; err.textContent = e.message || 'Something went wrong.'; });
   }
   function success(trx) {
     var p = findPack(), u = findUid();
