@@ -2936,7 +2936,7 @@ setInterval(fetchFreshAccountConfig, 15000);
     $('acLoTx').textContent=p.loggedIn?'Logout':'Login';
     var bal=(p.balance==null?0:p.balance);
     $('acBal').textContent=bal;
-    $('acOrders').textContent=p.orders||0;
+    if(p.orders!=null)$('acOrders').textContent=p.orders;
     $('acCodes').textContent=p.codes||0;
     var w=document.querySelector('.wallet'); if(w&&w.lastChild) w.lastChild.textContent=bal+'৳';
     if(p.avatar){
